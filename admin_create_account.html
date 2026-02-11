@@ -1,0 +1,632 @@
+<!-- File: admin_create_account.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Admin Account - Egerton SDA Church</title>
+    <style>
+        :root {
+            --primary-blue: #1976d2;
+            --secondary-blue: #2196f3;
+            --success-green: #2e7d32;
+            --warning: #ff9800;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .admin-container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .admin-header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .admin-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .admin-type-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .admin-type-btn {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #f8f9fa;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .admin-type-btn:hover {
+            border-color: var(--primary-blue);
+            background: #e3f2fd;
+        }
+
+        .admin-type-btn.selected {
+            border-color: var(--primary-blue);
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .admin-type-btn.selected .admin-icon {
+            color: white;
+        }
+
+        .admin-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: var(--primary-blue);
+        }
+
+        .admin-label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-label.required::after {
+            content: ' *';
+            color: #d32f2f;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+        }
+
+        .password-strength {
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .strength-meter {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+        }
+
+        .strength-weak { background: #ff5252; }
+        .strength-medium { background: #ff9800; }
+        .strength-strong { background: var(--success-green); }
+
+        .form-hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-green), #4caf50);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .success-screen {
+            text-align: center;
+            padding: 40px 20px;
+            display: none;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            color: var(--success-green);
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .security-note {
+            background: #fff3e0;
+            border: 2px solid #ff9800;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #5d4037;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>Create Admin Account</h1>
+            <p>Set up leadership accounts for church administration</p>
+        </div>
+        
+        <div class="admin-card">
+            <div class="security-note">
+                <strong>⚠️ Security Notice:</strong> Only church leadership can create admin accounts. 
+                Each account type has specific permissions and access levels.
+            </div>
+
+            <div class="admin-type-selector">
+                <div class="admin-type-btn" onclick="selectAdminType('treasurer')" id="treasurerBtn">
+                    <div class="admin-icon">💰</div>
+                    <div class="admin-label">Treasurer</div>
+                </div>
+                <div class="admin-type-btn" onclick="selectAdminType('class_rep')" id="classRepBtn">
+                    <div class="admin-icon">🎓</div>
+                    <div class="admin-label">Class Rep</div>
+                </div>
+                <div class="admin-type-btn" onclick="selectAdminType('ministry_rep')" id="ministryRepBtn">
+                    <div class="admin-icon">🙏</div>
+                    <div class="admin-label">Ministry Rep</div>
+                </div>
+            </div>
+
+            <div id="adminForm">
+                <div class="form-group">
+                    <label class="form-label required">Full Name</label>
+                    <input type="text" class="form-input" id="adminName" placeholder="Enter full name">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required">Username</label>
+                    <input type="text" class="form-input" id="adminUsername" placeholder="Choose username">
+                    <div class="form-hint" id="usernameHint"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required">Email Address</label>
+                    <input type="email" class="form-input" id="adminEmail" placeholder="admin@egerton-sda.org">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required">Phone Number</label>
+                    <input type="tel" class="form-input" id="adminPhone" placeholder="+254 712 345 678">
+                </div>
+
+                <div class="form-group" id="groupSelection" style="display: none;">
+                    <label class="form-label required" id="groupLabel">Select Group</label>
+                    <select class="form-input" id="adminGroup">
+                        <!-- Options will be populated based on type -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required">Create Password</label>
+                    <input type="password" class="form-input" id="adminPassword" placeholder="Strong password">
+                    <div class="password-strength">
+                        <div class="strength-meter" id="passwordStrength"></div>
+                    </div>
+                    <div class="form-hint">Minimum 12 characters with letters, numbers, and symbols</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required">Confirm Password</label>
+                    <input type="password" class="form-input" id="confirmPassword" placeholder="Re-enter password">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required">Security Key</label>
+                    <input type="password" class="form-input" id="securityKey" placeholder="Enter security key">
+                    <div class="form-hint">Provided by church administration for account creation</div>
+                </div>
+
+                <button class="btn btn-success" onclick="createAdminAccount()" id="createBtn">
+                    <span>🔐</span> Create Admin Account
+                </button>
+            </div>
+
+            <div class="success-screen" id="successScreen">
+                <div class="success-icon">✅</div>
+                <h2 style="color: var(--success-green); margin-bottom: 15px;">Account Created Successfully!</h2>
+                <p style="color: #666; margin-bottom: 10px; font-size: 18px;">
+                    <strong>Account Type:</strong> <span id="createdType"></span>
+                </p>
+                <p style="color: #666; margin-bottom: 20px;">
+                    <strong>Username:</strong> <span id="createdUsername"></span>
+                </p>
+                <p style="color: #666; margin-bottom: 30px;">
+                    Account has been created with administrative privileges.
+                </p>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 30px 0;">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 10px;">Important Notes:</h4>
+                    <ul style="color: #666; margin-left: 20px; line-height: 1.8;">
+                        <li>Share login credentials securely with the leader</li>
+                        <li>Password cannot be recovered - store it safely</li>
+                        <li>Account permissions are set based on role</li>
+                        <li>Contact church administration for any changes</li>
+                    </ul>
+                </div>
+                
+                <a href="login.html" class="back-link">
+                    <span>🔐</span> Go to Login
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Master security key for admin account creation
+        const MASTER_SECURITY_KEY = "EGERTON_SDA_2024_ADMIN_KEY";
+        let selectedAdminType = null;
+        let adminAccounts = {
+            treasurer: { created: false },
+            class_rep: { created: false },
+            ministry_rep: { created: false }
+        };
+
+        // Load existing admin accounts
+        function loadAdminAccounts() {
+            const savedAccounts = localStorage.getItem('admin_accounts_status');
+            if (savedAccounts) {
+                adminAccounts = JSON.parse(savedAccounts);
+                updateCreateButton();
+            }
+        }
+
+        function selectAdminType(type) {
+            selectedAdminType = type;
+            
+            // Update UI
+            document.querySelectorAll('.admin-type-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.getElementById(type + 'Btn').classList.add('selected');
+            
+            // Show/hide group selection
+            const groupDiv = document.getElementById('groupSelection');
+            const groupSelect = document.getElementById('adminGroup');
+            
+            if (type === 'class_rep') {
+                groupDiv.style.display = 'block';
+                document.getElementById('groupLabel').textContent = 'Select Class';
+                groupSelect.innerHTML = `
+                    <option value="">Select class</option>
+                    <option value="/25">Class /25</option>
+                    <option value="/24">Class /24</option>
+                    <option value="/23">Class /23</option>
+                    <option value="/22">Class /22</option>
+                    <option value="/21">Class /21 or earlier</option>
+                `;
+            } else if (type === 'ministry_rep') {
+                groupDiv.style.display = 'block';
+                document.getElementById('groupLabel').textContent = 'Select Ministry';
+                groupSelect.innerHTML = `
+                    <option value="">Select ministry</option>
+                    <option value="calvary">Calvary Ministry</option>
+                    <option value="revelation">Revelation of Love Ministry</option>
+                    <option value="heavenly">Heavenly Voyagers Ministry</option>
+                `;
+            } else {
+                groupDiv.style.display = 'none';
+            }
+            
+            // Update username hint
+            const usernameHint = document.getElementById('usernameHint');
+            if (type === 'treasurer') {
+                usernameHint.textContent = 'Example: treasurer_john';
+            } else if (type === 'class_rep') {
+                usernameHint.textContent = 'Example: class_rep_25';
+            } else {
+                usernameHint.textContent = 'Example: ministry_rep_calvary';
+            }
+            
+            updateCreateButton();
+        }
+
+        function updateCreateButton() {
+            const createBtn = document.getElementById('createBtn');
+            if (!selectedAdminType) {
+                createBtn.disabled = true;
+                createBtn.innerHTML = '<span>🔐</span> Select Account Type First';
+                return;
+            }
+            
+            if (adminAccounts[selectedAdminType]?.created) {
+                createBtn.disabled = true;
+                createBtn.innerHTML = '<span>⛔</span> Account Type Already Created';
+                return;
+            }
+            
+            createBtn.disabled = false;
+            createBtn.innerHTML = '<span>🔐</span> Create Admin Account';
+        }
+
+        function checkPasswordStrength(password) {
+            if (!password) return 0;
+            
+            let strength = 0;
+            
+            // Length check
+            if (password.length >= 12) strength += 25;
+            
+            // Lowercase check
+            if (/[a-z]/.test(password)) strength += 25;
+            
+            // Uppercase check
+            if (/[A-Z]/.test(password)) strength += 25;
+            
+            // Numbers and symbols check
+            if (/[0-9]/.test(password)) strength += 12.5;
+            if (/[^A-Za-z0-9]/.test(password)) strength += 12.5;
+            
+            return strength;
+        }
+
+        function updatePasswordStrength() {
+            const password = document.getElementById('adminPassword').value;
+            const strength = checkPasswordStrength(password);
+            const meter = document.getElementById('passwordStrength');
+            
+            meter.style.width = strength + '%';
+            
+            if (strength < 50) {
+                meter.className = 'strength-meter strength-weak';
+            } else if (strength < 75) {
+                meter.className = 'strength-meter strength-medium';
+            } else {
+                meter.className = 'strength-meter strength-strong';
+            }
+        }
+
+        function createAdminAccount() {
+            // Validate form
+            const name = document.getElementById('adminName').value.trim();
+            const username = document.getElementById('adminUsername').value.trim();
+            const email = document.getElementById('adminEmail').value.trim();
+            const phone = document.getElementById('adminPhone').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const securityKey = document.getElementById('securityKey').value;
+            const group = selectedAdminType !== 'treasurer' ? 
+                         document.getElementById('adminGroup').value : null;
+
+            // Validation
+            if (!name || !username || !email || !phone || !password || !confirmPassword || !securityKey) {
+                showMessage('Please fill all required fields', 'error');
+                return;
+            }
+
+            if (!selectedAdminType) {
+                showMessage('Please select an account type', 'error');
+                return;
+            }
+
+            if (selectedAdminType !== 'treasurer' && !group) {
+                showMessage('Please select a group', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showMessage('Passwords do not match', 'error');
+                return;
+            }
+
+            if (password.length < 12) {
+                showMessage('Password must be at least 12 characters', 'error');
+                return;
+            }
+
+            if (securityKey !== MASTER_SECURITY_KEY) {
+                showMessage('Invalid security key', 'error');
+                return;
+            }
+
+            // Check if account type already exists
+            if (adminAccounts[selectedAdminType]?.created) {
+                showMessage('This account type has already been created', 'error');
+                return;
+            }
+
+            // Create admin account
+            const adminAccount = {
+                id: `ADMIN-${Date.now().toString().slice(-8)}`,
+                name: name,
+                username: username,
+                email: email,
+                phone: phone,
+                password: password, // In real app, this should be hashed
+                type: selectedAdminType,
+                group: group,
+                created: new Date().toISOString(),
+                permissions: getPermissions(selectedAdminType),
+                status: 'active'
+            };
+
+            // Save to localStorage
+            const existingAdmins = JSON.parse(localStorage.getItem('admin_accounts') || '[]');
+            existingAdmins.push(adminAccount);
+            localStorage.setItem('admin_accounts', JSON.stringify(existingAdmins));
+
+            // Mark account type as created
+            adminAccounts[selectedAdminType] = {
+                created: true,
+                username: username,
+                createdAt: new Date().toISOString()
+            };
+            localStorage.setItem('admin_accounts_status', JSON.stringify(adminAccounts));
+
+            // Show success screen
+            document.getElementById('adminForm').style.display = 'none';
+            document.getElementById('successScreen').style.display = 'block';
+            
+            document.getElementById('createdType').textContent = 
+                selectedAdminType.replace('_', ' ').toUpperCase();
+            document.getElementById('createdUsername').textContent = username;
+
+            showMessage('Admin account created successfully!', 'success');
+        }
+
+        function getPermissions(type) {
+            switch(type) {
+                case 'treasurer':
+                    return {
+                        view_all_transactions: true,
+                        verify_payments: true,
+                        manage_withdrawals: true,
+                        view_all_members: true,
+                        generate_reports: true,
+                        manage_admin_accounts: true
+                    };
+                case 'class_rep':
+                    return {
+                        view_class_members: true,
+                        view_class_finances: true,
+                        create_class_announcements: true,
+                        manage_class_events: true,
+                        track_class_attendance: true,
+                        submit_class_reports: true
+                    };
+                case 'ministry_rep':
+                    return {
+                        view_ministry_members: true,
+                        view_ministry_finances: true,
+                        create_ministry_announcements: true,
+                        manage_ministry_events: true,
+                        track_ministry_attendance: true,
+                        submit_ministry_reports: true
+                    };
+                default:
+                    return {};
+            }
+        }
+
+        function showMessage(message, type) {
+            // Remove existing message
+            const existingMsg = document.querySelector('.message');
+            if (existingMsg) existingMsg.remove();
+            
+            // Create message element
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${type}`;
+            msgDiv.innerHTML = `
+                <div style="position: fixed; top: 20px; right: 20px; 
+                           padding: 15px 20px; border-radius: 10px; 
+                           background: ${type === 'error' ? '#ffebee' : '#e8f5e9'}; 
+                           color: ${type === 'error' ? '#d32f2f' : '#1b5e20'}; 
+                           box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
+                           z-index: 1000; display: flex; align-items: center; gap: 10px;">
+                    <span>${type === 'error' ? '❌' : '✅'}</span>
+                    ${message}
+                </div>
+            `;
+            
+            document.body.appendChild(msgDiv);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                msgDiv.remove();
+            }, 5000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAdminAccounts();
+            
+            // Set up event listeners
+            document.getElementById('adminPassword').addEventListener('input', updatePasswordStrength);
+            
+            // Auto-format phone number
+            document.getElementById('adminPhone').addEventListener('focus', function() {
+                if (!this.value) {
+                    this.value = '+254 ';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

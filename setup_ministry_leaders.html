@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup Ministry Leaders - Egerton SDA Church</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .leader-card {
+            background: #f5f5f5;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Setup Ministry Leaders</h1>
+    
+    <div class="form-group">
+        <label>Ministry</label>
+        <select id="ministrySelect">
+            <option value="calvary">Calvary Ministry (Cal-)</option>
+            <option value="revelation">Revelation of Love Ministry (RoL-)</option>
+            <option value="heavenly">Heavenly Voyagers Ministry (HV-)</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label>Leader Name</label>
+        <input type="text" id="leaderName" placeholder="Enter leader's full name">
+    </div>
+    
+    <div class="form-group">
+        <label>Username (auto-generated)</label>
+        <input type="text" id="username" readonly>
+    </div>
+    
+    <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Set password for leader">
+    </div>
+    
+    <button onclick="createLeader()">Create Ministry Leader</button>
+    
+    <h2>Existing Leaders</h2>
+    <div id="leadersList"></div>
+    
+    <script>
+        function updateUsername() {
+            const ministry = document.getElementById('ministrySelect').value;
+            const name = document.getElementById('leaderName').value;
+            
+            if (!name) return;
+            
+            let prefix = '';
+            switch(ministry) {
+                case 'calvary': prefix = 'Cal-'; break;
+                case 'revelation': prefix = 'RoL-'; break;
+                case 'heavenly': prefix = 'HV-'; break;
+            }
+            
+            const username = prefix + name.toLowerCase().replace(/\s+/g, '.');
+            document.getElementById('username').value = username;
+        }
+        
+        document.getElementById('leaderName').addEventListener('input', updateUsername);
+        document.getElementById('ministrySelect').addEventListener('change', updateUsername);
+        
+        function createLeader() {
+            const ministry = document.getElementById('ministrySelect').value;
+            const name = document.getElementById('leaderName').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!name || !username || !password) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            const leader = {
+                ministry: ministry,
+                name: name,
+                username: username,
+                password: password,
+                created: new Date().toISOString()
+            };
+            
+            // Save to localStorage
+            const leaders = JSON.parse(localStorage.getItem('ministry_leaders') || '[]');
+            leaders.push(leader);
+            localStorage.setItem('ministry_leaders', JSON.stringify(leaders));
+            
+            // Clear form
+            document.getElementById('leaderName').value = '';
+            document.getElementById('password').value = '';
+            
+            // Update list
+            loadLeaders();
+            
+            alert(`Ministry leader created successfully!\n\nUsername: ${username}\nPassword: ${password}\n\nShare these credentials with the leader.`);
+        }
+        
+        function loadLeaders() {
+            const leaders = JSON.parse(localStorage.getItem('ministry_leaders') || '[]');
+            const container = document.getElementById('leadersList');
+            
+            if (leaders.length === 0) {
+                container.innerHTML = '<p>No leaders created yet.</p>';
+                return;
+            }
+            
+            container.innerHTML = leaders.map(leader => `
+                <div class="leader-card">
+                    <strong>${leader.name}</strong><br>
+                    <small>Ministry: ${getMinistryName(leader.ministry)}</small><br>
+                    <small>Username: ${leader.username}</small><br>
+                    <small>Created: ${new Date(leader.created).toLocaleDateString()}</small>
+                </div>
+            `).join('');
+        }
+        
+        function getMinistryName(ministry) {
+            const names = {
+                calvary: 'Calvary Ministry',
+                revelation: 'Revelation of Love Ministry',
+                heavenly: 'Heavenly Voyagers Ministry'
+            };
+            return names[ministry] || ministry;
+        }
+        
+        // Load existing leaders on page load
+        loadLeaders();
+        updateUsername();
+    </script>
+</body>
+</html>

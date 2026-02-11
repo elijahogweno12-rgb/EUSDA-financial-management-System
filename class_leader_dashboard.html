@@ -1,0 +1,920 @@
+<!-- File: class_leader_dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Leader Dashboard - Egerton SDA Church</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --class-blue: #1976d2;
+            --class-green: #2e7d32;
+            --class-purple: #7b1fa2;
+            --light-blue: #e3f2fd;
+            --light-green: #e8f5e9;
+            --light-purple: #f3e5f5;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --info: #2196f3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .top-nav {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            height: 70px;
+        }
+
+        .nav-container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100%;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #333;
+            padding: 10px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .nav-logo-icon {
+            font-size: 24px;
+            color: var(--class-blue);
+        }
+
+        .nav-logo-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--class-blue);
+        }
+
+        .class-badge {
+            background: var(--light-blue);
+            color: var(--class-blue);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+            position: relative;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--warning);
+            color: white;
+            font-size: 12px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--class-blue), var(--info));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .logout-btn {
+            background: #f5f5f5;
+            color: #333;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #e0e0e0;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: flex;
+            min-height: calc(100vh - 70px);
+            margin-top: 70px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: white;
+            width: 280px;
+            height: calc(100vh - 70px);
+            position: fixed;
+            top: 70px;
+            left: 0;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            z-index: 900;
+            padding: 25px;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 70px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 800;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .sidebar-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            padding: 14px 16px;
+            margin: 8px 0;
+            border: none;
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 500;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-btn:hover {
+            background: var(--light-blue);
+            transform: translateX(5px);
+            color: var(--class-blue);
+        }
+
+        .nav-btn.active {
+            background: var(--light-blue);
+            color: var(--class-blue);
+            border-left: 4px solid var(--class-blue);
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 30px;
+            background: #f5f7fa;
+            min-height: calc(100vh - 70px);
+            overflow-y: auto;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Dashboard Overview */
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--class-blue), var(--info));
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .welcome-text h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .welcome-text p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Section Cards */
+        .section-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-title-large {
+            color: #333;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        /* Three Dots Menu */
+        .three-dots-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dots-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+            padding: 5px;
+        }
+
+        .dots-menu-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background: white;
+            min-width: 160px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            z-index: 1000;
+        }
+
+        .dots-menu-content a {
+            color: #333;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dots-menu-content a:hover {
+            background: #f5f5f5;
+        }
+
+        .three-dots-menu:hover .dots-menu-content {
+            display: block;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--class-blue);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <div class="nav-container">
+            <div class="nav-left">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    ⋮
+                </button>
+                <a href="index.html" class="nav-logo">
+                    <span class="nav-logo-icon">⛪</span>
+                    <span class="nav-logo-text">Egerton SDA Church</span>
+                </a>
+                <div class="class-badge" id="classBadge">Class Leader</div>
+            </div>
+            <div class="nav-right">
+                <button class="notification-btn" onclick="showSection('notifications')">
+                    🔔
+                    <span class="notification-count" id="notificationCount">0</span>
+                </button>
+                <div class="user-menu" onclick="toggleUserMenu()">
+                    <div class="user-avatar" id="userAvatar">CL</div>
+                    <div class="user-name" id="userName">Loading...</div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-section">
+            <div class="section-title">📊 Dashboard</div>
+            <button class="nav-btn active" onclick="showSection('overview')">
+                <span>🏠</span> Overview
+            </button>
+            <button class="nav-btn" onclick="showSection('members')">
+                <span>👥</span> Class Members
+            </button>
+            <button class="nav-btn" onclick="showSection('finances')">
+                <span>💰</span> Class Finances
+            </button>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-title">📢 Class Activities</div>
+            <button class="nav-btn" onclick="showSection('announcements')">
+                <span>📢</span> Announcements
+            </button>
+            <button class="nav-btn" onclick="showSection('events')">
+                <span>📅</span> Events
+            </button>
+            <button class="nav-btn" onclick="showSection('attendance')">
+                <span>📝</span> Attendance
+            </button>
+            <button class="nav-btn" onclick="showSection('projects')">
+                <span>🎯</span> Projects
+            </button>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-title">📈 Reports</div>
+            <button class="nav-btn" onclick="showSection('reports')">
+                <span>📋</span> Generate Reports
+            </button>
+            <button class="nav-btn" onclick="showSection('performance')">
+                <span>📊</span> Performance
+            </button>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-title">⚙️ Settings</div>
+            <button class="nav-btn" onclick="showSection('settings')">
+                <span>⚙️</span> Class Settings
+            </button>
+            <button class="nav-btn" onclick="showSection('team')">
+                <span>👥</span> Team Management
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-area">
+        <!-- Overview Section -->
+        <div id="overviewSection" class="content-section active">
+            <div class="welcome-banner">
+                <div class="welcome-text">
+                    <h1>Welcome, <span id="leaderName">Class Leader</span>!</h1>
+                    <p>Manage your class group effectively - Class <span id="classGroupDisplay"></span></p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="totalMembers">0</div>
+                    <div class="stat-label">Class Members</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-value" id="classFunds">KES 0</div>
+                    <div class="stat-label">Class Funds</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-value" id="upcomingEvents">0</div>
+                    <div class="stat-label">Upcoming Events</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value" id="activeProjects">0</div>
+                    <div class="stat-label">Active Projects</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-title-large">Recent Activities</div>
+                    <button class="btn btn-primary" onclick="showSection('activities')">
+                        View All
+                    </button>
+                </div>
+                <div id="recentActivities">
+                    <!-- Recent activities will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Members Section -->
+        <div id="membersSection" class="content-section">
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-title-large">Class Members</div>
+                    <div class="three-dots-menu">
+                        <button class="dots-btn">⋮</button>
+                        <div class="dots-menu-content">
+                            <a href="#" onclick="exportMembersList()">Export List</a>
+                            <a href="#" onclick="sendGroupMessage()">Send Message</a>
+                            <a href="#" onclick="updateMemberInfo()">Update Info</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="membersList">
+                    <!-- Members will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Finances Section -->
+        <div id="financesSection" class="content-section">
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-title-large">Class Finances</div>
+                    <button class="btn btn-success" onclick="recordClassExpense()">
+                        <span>📤</span> Record Expense
+                    </button>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-value" id="availableFunds">KES 0</div>
+                        <div class="stat-label">Available Balance</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📥</div>
+                        <div class="stat-value" id="totalContributions">KES 0</div>
+                        <div class="stat-label">Total Contributions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📤</div>
+                        <div class="stat-value" id="totalExpenses">KES 0</div>
+                        <div class="stat-label">Total Expenses</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Class leader data
+        let classData = {
+            classGroup: null,
+            members: [],
+            finances: {
+                balance: 0,
+                contributions: 0,
+                expenses: 0
+            },
+            events: [],
+            announcements: [],
+            projects: []
+        };
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (!savedUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const user = JSON.parse(savedUser);
+            
+            if (user.type !== 'class_rep' && user.role !== 'class_leader') {
+                window.location.href = 'member_dashboard.html';
+                return;
+            }
+
+            classData.classGroup = user.classGroup || user.group;
+            
+            // Update display
+            document.getElementById('userName').textContent = user.name || 'Class Leader';
+            document.getElementById('leaderName').textContent = user.name || 'Class Leader';
+            document.getElementById('classBadge').textContent = `Class ${classData.classGroup} Leader`;
+            document.getElementById('classGroupDisplay').textContent = classData.classGroup;
+            
+            const avatar = document.getElementById('userAvatar');
+            avatar.textContent = user.name ? user.name.split(' ').map(n => n[0]).join('') : 'CL';
+
+            // Load class data
+            loadClassData();
+            showSection('overview');
+        });
+
+        function loadClassData() {
+            // Load class members
+            const allMembers = JSON.parse(localStorage.getItem('church_members') || '[]');
+            classData.members = allMembers.filter(member => 
+                member.classGroup === classData.classGroup
+            );
+
+            // Load class finances from contributions
+            const allTransactions = JSON.parse(localStorage.getItem('church_transactions') || '[]');
+            const classTransactions = allTransactions.filter(t => 
+                t.type === 'class' && t.groupId === classData.classGroup && 
+                (t.status === 'verified' || t.status === 'completed')
+            );
+
+            classData.finances.contributions = classTransactions.reduce((sum, t) => sum + t.amount, 0);
+            
+            // Load class expenses
+            const classExpenses = JSON.parse(localStorage.getItem(`class_expenses_${classData.classGroup}`) || '[]');
+            classData.finances.expenses = classExpenses.reduce((sum, e) => sum + e.amount, 0);
+            classData.finances.balance = classData.finances.contributions - classData.finances.expenses;
+
+            // Update dashboard
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            document.getElementById('totalMembers').textContent = classData.members.length;
+            document.getElementById('classFunds').textContent = `KES ${classData.finances.balance.toLocaleString()}`;
+            document.getElementById('availableFunds').textContent = `KES ${classData.finances.balance.toLocaleString()}`;
+            document.getElementById('totalContributions').textContent = `KES ${classData.finances.contributions.toLocaleString()}`;
+            document.getElementById('totalExpenses').textContent = `KES ${classData.finances.expenses.toLocaleString()}`;
+            
+            updateMembersList();
+        }
+
+        function updateMembersList() {
+            const container = document.getElementById('membersList');
+            
+            if (classData.members.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <div style="font-size: 48px; margin-bottom: 20px;">👥</div>
+                        <h3 style="color: var(--class-blue); margin-bottom: 10px;">No Class Members</h3>
+                        <p>No members have registered for this class group yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden;">
+                    <thead>
+                        <tr style="background: #f8f9fa;">
+                            <th style="padding: 15px; text-align: left; border-bottom: 2px solid #e0e0e0;">Name</th>
+                            <th style="padding: 15px; text-align: left; border-bottom: 2px solid #e0e0e0;">Phone</th>
+                            <th style="padding: 15px; text-align: left; border-bottom: 2px solid #e0e0e0;">Email</th>
+                            <th style="padding: 15px; text-align: left; border-bottom: 2px solid #e0e0e0;">Status</th>
+                            <th style="padding: 15px; text-align: left; border-bottom: 2px solid #e0e0e0;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${classData.members.map(member => `
+                            <tr style="border-bottom: 1px solid #e0e0e0;">
+                                <td style="padding: 15px;">
+                                    <strong>${member.firstName} ${member.lastName}</strong><br>
+                                    <small style="color: #666;">ID: ${member.memberId}</small>
+                                </td>
+                                <td style="padding: 15px;">${member.phone || 'N/A'}</td>
+                                <td style="padding: 15px;">${member.email || 'N/A'}</td>
+                                <td style="padding: 15px;">
+                                    <span style="background: #e8f5e9; color: var(--success); padding: 5px 10px; border-radius: 15px; font-size: 12px;">
+                                        Active
+                                    </span>
+                                </td>
+                                <td style="padding: 15px;">
+                                    <div class="three-dots-menu">
+                                        <button class="dots-btn">⋮</button>
+                                        <div class="dots-menu-content">
+                                            <a href="#" onclick="viewMember('${member.memberId}')">View</a>
+                                            <a href="#" onclick="contactMember('${member.memberId}')">Contact</a>
+                                            <a href="#" onclick="viewContributions('${member.memberId}')">Contributions</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function recordClassExpense() {
+            const amount = prompt('Enter expense amount (KES):');
+            if (amount && !isNaN(amount) && parseFloat(amount) > 0) {
+                if (parseFloat(amount) > classData.finances.balance) {
+                    showMessage(`Insufficient funds! Available: KES ${classData.finances.balance.toLocaleString()}`, 'error');
+                    return;
+                }
+
+                const purpose = prompt('Enter expense purpose:');
+                if (purpose) {
+                    const user = JSON.parse(localStorage.getItem('currentUser'));
+                    const expense = {
+                        id: `EXP-${Date.now()}`,
+                        amount: parseFloat(amount),
+                        purpose: purpose,
+                        date: new Date().toISOString(),
+                        recordedBy: user.name,
+                        classGroup: classData.classGroup,
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    // Save expense
+                    const expenses = JSON.parse(localStorage.getItem(`class_expenses_${classData.classGroup}`) || '[]');
+                    expenses.push(expense);
+                    localStorage.setItem(`class_expenses_${classData.classGroup}`, JSON.stringify(expenses));
+                    
+                    // Update class finances
+                    classData.finances.expenses += parseFloat(amount);
+                    classData.finances.balance -= parseFloat(amount);
+                    
+                    updateDashboard();
+                    
+                    showMessage(`Expense of KES ${amount} recorded for ${purpose}`, 'success');
+                }
+            }
+        }
+
+        function showSection(sectionId) {
+            // Close sidebar on mobile
+            if (window.innerWidth <= 768) {
+                closeSidebar();
+            }
+
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId + 'Section').classList.add('active');
+            
+            // Add active class to clicked button
+            const clickedBtn = event.target.closest('.nav-btn');
+            if (clickedBtn) {
+                clickedBtn.classList.add('active');
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function closeSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        function toggleUserMenu() {
+            showSection('settings');
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Utility functions for three-dots menu
+        function exportMembersList() {
+            const csvContent = "data:text/csv;charset=utf-8," +
+                "Name,Member ID,Phone,Email\n" +
+                classData.members.map(m => 
+                    `"${m.firstName} ${m.lastName}",${m.memberId},${m.phone || ''},${m.email || ''}`
+                ).join("\n");
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `class_${classData.classGroup}_members.csv`);
+            document.body.appendChild(link);
+            link.click();
+            
+            showMessage('Members list exported successfully!', 'success');
+        }
+
+        function sendGroupMessage() {
+            const message = prompt('Enter message to send to all class members:');
+            if (message) {
+                showMessage('Message prepared for sending to all members', 'info');
+            }
+        }
+
+        function viewMember(memberId) {
+            const member = classData.members.find(m => m.memberId === memberId);
+            if (member) {
+                alert(`Member Details:\n\nName: ${member.firstName} ${member.lastName}\nID: ${member.memberId}\nPhone: ${member.phone || 'N/A'}\nEmail: ${member.email || 'N/A'}\nMinistry: ${member.ministry || 'N/A'}`);
+            }
+        }
+
+        function contactMember(memberId) {
+            const member = classData.members.find(m => m.memberId === memberId);
+            if (member && member.phone) {
+                const message = prompt(`Send message to ${member.firstName}:`);
+                if (message) {
+                    showMessage(`Message prepared for ${member.firstName}`, 'info');
+                }
+            } else {
+                showMessage('Member has no contact information', 'error');
+            }
+        }
+
+        function viewContributions(memberId) {
+            const contributions = JSON.parse(localStorage.getItem(`contributions_${memberId}`) || '[]');
+            const classContributions = contributions.filter(c => c.type === 'class');
+            const total = classContributions.reduce((sum, c) => sum + c.amount, 0);
+            
+            alert(`Class Contributions: ${classContributions.length} contributions\nTotal: KES ${total.toLocaleString()}`);
+        }
+
+        function showMessage(message, type) {
+            // Remove existing message
+            const existingMsg = document.querySelector('.message');
+            if (existingMsg) existingMsg.remove();
+            
+            // Create message element
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${type}`;
+            msgDiv.innerHTML = `
+                <div style="position: fixed; top: 20px; right: 20px; 
+                           padding: 15px 20px; border-radius: 10px; 
+                           background: ${type === 'error' ? '#ffebee' : '#e8f5e9'}; 
+                           color: ${type === 'error' ? '#d32f2f' : '#1b5e20'}; 
+                           box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
+                           z-index: 2000; display: flex; align-items: center; gap: 10px;">
+                    <span>${type === 'error' ? '❌' : '✅'}</span>
+                    ${message}
+                </div>
+            `;
+            
+            document.body.appendChild(msgDiv);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                msgDiv.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Egerton SDA Church</title>
+    <style>
+        :root {
+            --primary-green: #1b5e20;
+            --secondary-green: #2e7d32;
+            --light-green: #e8f5e9;
+            --accent-blue: #1976d2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .login-header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 5px;
+            border-radius: 10px;
+            flex-wrap: wrap;
+        }
+
+        .user-type-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .user-type-btn.active {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-type-btn.active.member {
+            color: var(--primary-green);
+        }
+
+        .user-type-btn.active.treasurer {
+            color: #1976d2;
+        }
+
+        .user-type-btn.active.ministry {
+            color: #7b1fa2;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.1);
+        }
+
+        .password-toggle {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-size: 18px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(27, 94, 32, 0.3);
+        }
+
+        .divider {
+            text-align: center;
+            margin: 30px 0;
+            position: relative;
+            color: #666;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e0e0e0;
+            z-index: 1;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 15px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .social-login {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .social-btn:hover {
+            border-color: var(--primary-green);
+            background: var(--light-green);
+        }
+
+        .forgot-password {
+            display: block;
+            text-align: center;
+            color: var(--primary-green);
+            text-decoration: none;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+
+        .register-link {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            text-align: center;
+            color: #666;
+        }
+
+        .register-link a {
+            color: var(--primary-green);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .demo-credentials {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3e0;
+            border-radius: 10px;
+            border-left: 4px solid #f57c00;
+            font-size: 14px;
+        }
+
+        .back-home {
+            display: inline-block;
+            margin-top: 20px;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .username-help {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            padding-left: 5px;
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 30px 20px;
+            }
+            
+            .social-login {
+                flex-direction: column;
+            }
+            
+            .user-type-btn {
+                min-width: 100px;
+                font-size: 12px;
+                padding: 10px;
+            }
+        }
+
+        /* Animation */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-card {
+            animation: slideIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>Welcome Back</h1>
+            <p>Login to your Egerton SDA Church account</p>
+        </div>
+        
+        <div class="login-card">
+            <div class="user-type-selector">
+                <button class="user-type-btn active member" onclick="selectUserType('member')">
+                    Member
+                </button>
+                <button class="user-type-btn" onclick="selectUserType('treasurer')">
+                    Treasurer
+                </button>
+                <button class="user-type-btn" onclick="selectUserType('ministry')">
+                    Ministry Leader
+                </button>
+            </div>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label" id="usernameLabel">Username / Member ID</label>
+                    <input type="text" class="form-input" id="username" 
+                           placeholder="Enter your username" required>
+                    <div class="username-help" id="usernameHelp">
+                        For members: Username or Member ID
+                    </div>
+                </div>
+                
+                <div class="form-group password-toggle">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="password" 
+                           placeholder="Enter your password" required>
+                    <button type="button" class="toggle-password" onclick="togglePassword()">👁️</button>
+                </div>
+                
+                <button type="submit" class="login-btn">
+                    Login to Portal
+                </button>
+                
+                <a href="forgot_password.html" class="forgot-password">Forgot Password?</a>
+                
+                <div class="divider">
+                    <span>or continue with</span>
+                </div>
+                
+                <div class="social-login">
+                    <button type="button" class="social-btn" onclick="googleLogin()">
+                        <span>🔑</span> Google
+                    </button>
+                    <button type="button" class="social-btn" onclick="phoneLogin()">
+                        <span>📱</span> Phone
+                    </button>
+                </div>
+                
+                <div class="demo-credentials" id="demoCredentials" style="display: none;">
+                    <strong>Demo Credentials:</strong><br>
+                    <span id="demoText"></span>
+                </div>
+                
+                <div class="register-link">
+                    New to our church? <a href="signup.html">Create an account</a>
+                </div>
+            </form>
+        </div>
+        
+        <a href="index.html" class="back-home">
+            ← Back to Home
+        </a>
+    </div>
+
+    <script>
+        let userType = 'member';
+
+        function selectUserType(type) {
+            userType = type;
+            document.querySelectorAll('.user-type-btn').forEach(btn => {
+                btn.classList.remove('active', 'member', 'treasurer', 'ministry');
+            });
+            
+            event.target.classList.add('active', type);
+            
+            // Update placeholder and help text based on user type
+            const usernameInput = document.getElementById('username');
+            const usernameLabel = document.getElementById('usernameLabel');
+            const usernameHelp = document.getElementById('usernameHelp');
+            const demoCredentials = document.getElementById('demoCredentials');
+            
+            if (type === 'member') {
+                usernameInput.placeholder = 'Enter your username or member ID';
+                usernameLabel.textContent = 'Username / Member ID';
+                usernameHelp.textContent = 'For members: Username or Member ID (e.g., SDA-2024-001)';
+                demoCredentials.style.display = 'none';
+            } 
+            else if (type === 'treasurer') {
+                usernameInput.placeholder = 'Enter treasurer username';
+                usernameLabel.textContent = 'Treasurer Username';
+                usernameHelp.textContent = 'For treasurers: Use admin username';
+                demoCredentials.style.display = 'block';
+                document.getElementById('demoText').textContent = 'Username: treasurer | Password: admin123';
+            }
+            else if (type === 'ministry') {
+                usernameInput.placeholder = 'Enter ministry username';
+                usernameLabel.textContent = 'Ministry Leader Username';
+                usernameHelp.textContent = 'Format: Cal-username, RoL-username, or HV-username';
+                demoCredentials.style.display = 'block';
+                document.getElementById('demoText').innerHTML = 
+                    'Calvary: Cal-username<br>Revelation: RoL-username<br>Heavenly: HV-username<br>Password: Any (for demo)';
+            }
+        }
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleBtn = event.target;
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.textContent = '👁️‍🗨️';
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.textContent = '👁️';
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            // Simple validation
+            if (!username || !password) {
+                showMessage('Please enter both username and password', 'error');
+                return;
+            }
+            
+            // Show loading state
+            const loginBtn = document.querySelector('.login-btn');
+            const originalText = loginBtn.innerHTML;
+            loginBtn.innerHTML = '<span>⏳</span> Logging in...';
+            loginBtn.disabled = true;
+            
+            // Simulate network delay
+            setTimeout(() => {
+                let userData = null;
+                let isValid = false;
+                let redirectUrl = '';
+                
+                if (userType === 'member') {
+                    // Find member by memberId or username
+                    const members = JSON.parse(localStorage.getItem('church_members') || '[]');
+                    userData = members.find(member => 
+                        (member.memberId === username || member.username === username)
+                    );
+                    
+                    // For demo, accept any password for members
+                    if (userData) {
+                        isValid = true;
+                        redirectUrl = 'member_dashboard.html';
+                        
+                        // Prepare session data
+                        const sessionUser = {
+                            id: userData.memberId,
+                            name: `${userData.firstName} ${userData.lastName}`,
+                            email: userData.email,
+                            phone: userData.phone,
+                            type: 'member',
+                            joinDate: userData.registrationDate || new Date().toISOString().split('T')[0],
+                            monthlyIncome: userData.monthlyIncome || 0,
+                            username: userData.username,
+                            ministry: userData.ministry || 'none',
+                            classGroup: userData.classGroup || 'none'
+                        };
+                        
+                        // Save to localStorage
+                        localStorage.setItem('currentUser', JSON.stringify(sessionUser));
+                    }
+                } 
+                else if (userType === 'treasurer') {
+                    // Check for treasurer login
+                    if (username === 'treasurer' && password === 'admin123') {
+                        isValid = true;
+                        redirectUrl = 'treasurer_dashboard.html';
+                        
+                        // Prepare session data
+                        const sessionUser = {
+                            id: 'TREASURER-001',
+                            name: 'Church Treasurer',
+                            email: 'treasurer@egerton-sda.org',
+                            type: 'treasurer',
+                            role: 'treasurer',
+                            permissions: ['all']
+                        };
+                        
+                        // Save to localStorage
+                        localStorage.setItem('currentUser', JSON.stringify(sessionUser));
+                    }
+                }
+                else if (userType === 'ministry') {
+                    // Check for ministry leader prefixes
+                    if (username.startsWith('Cal-') || username.startsWith('Calvary-')) {
+                        isValid = true;
+                        userData = {
+                            username: username,
+                            name: username.replace(/^(Cal-|Calvary-)/, ''),
+                            type: 'ministry_leader',
+                            ministry: 'calvary',
+                            ministryName: 'Calvary Ministry'
+                        };
+                    }
+                    else if (username.startsWith('RoL-') || username.startsWith('RoL_')) {
+                        isValid = true;
+                        userData = {
+                            username: username,
+                            name: username.replace(/^(RoL-|RoL_)/, ''),
+                            type: 'ministry_leader',
+                            ministry: 'revelation',
+                            ministryName: 'Revelation of Love Ministry'
+                        };
+                    }
+                    else if (username.startsWith('HV-') || username.startsWith('HV_')) {
+                        isValid = true;
+                        userData = {
+                            username: username,
+                            name: username.replace(/^(HV-|HV_)/, ''),
+                            type: 'ministry_leader',
+                            ministry: 'heavenly',
+                            ministryName: 'Heavenly Voyagers Ministry'
+                        };
+                    }
+                    
+                    // For demo, accept any password for ministry leaders
+                    if (isValid) {
+                        redirectUrl = 'ministry_dashboard.html';
+                        localStorage.setItem('currentUser', JSON.stringify(userData));
+                    }
+                }
+                
+                if (isValid) {
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('lastLogin', new Date().toISOString());
+                    
+                    // Show success message
+                    showMessage('Login successful! Redirecting...', 'success');
+                    
+                    // Redirect after delay
+                    setTimeout(() => {
+                        window.location.href = redirectUrl;
+                    }, 1000);
+                } else {
+                    // Show error message
+                    let errorMsg = 'Invalid credentials. Please try again.';
+                    if (userType === 'ministry') {
+                        errorMsg = 'Invalid ministry username. Format: Cal-username, RoL-username, or HV-username';
+                    }
+                    showMessage(errorMsg, 'error');
+                    loginBtn.innerHTML = originalText;
+                    loginBtn.disabled = false;
+                }
+            }, 1000);
+        }
+
+        function showMessage(message, type) {
+            // Remove existing message
+            const existingMsg = document.querySelector('.message');
+            if (existingMsg) existingMsg.remove();
+            
+            // Create message element
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${type}`;
+            msgDiv.innerHTML = `
+                <div style="position: fixed; top: 20px; right: 20px; 
+                           padding: 15px 20px; border-radius: 10px; 
+                           background: ${type === 'error' ? '#ffebee' : 
+                                      type === 'success' ? '#e8f5e9' : '#e3f2fd'}; 
+                           color: ${type === 'error' ? '#d32f2f' : 
+                                  type === 'success' ? '#1b5e20' : '#1976d2'}; 
+                           box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
+                           z-index: 1000; display: flex; align-items: center; gap: 10px;">
+                    <span>${type === 'error' ? '❌' : 
+                           type === 'success' ? '✅' : 'ℹ️'}</span>
+                    ${message}
+                </div>
+            `;
+            
+            document.body.appendChild(msgDiv);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                msgDiv.remove();
+            }, 5000);
+        }
+
+        function googleLogin() {
+            showMessage('Google login would open here. For demo, use the form above.', 'info');
+        }
+
+        function phoneLogin() {
+            showMessage('Phone number login would send OTP. For demo, use the form above.', 'info');
+        }
+
+        // Initialize default data if not exists
+        function initializeDefaultData() {
+            // Initialize members array if empty
+            if (!localStorage.getItem('church_members')) {
+                localStorage.setItem('church_members', JSON.stringify([]));
+            }
+            
+            // Initialize transactions if empty
+            if (!localStorage.getItem('church_transactions')) {
+                localStorage.setItem('church_transactions', JSON.stringify([]));
+            }
+            
+            // Initialize pending verifications if empty
+            if (!localStorage.getItem('treasurer_pending')) {
+                localStorage.setItem('treasurer_pending', JSON.stringify([]));
+            }
+            
+            // Initialize withdrawals if empty
+            if (!localStorage.getItem('church_withdrawals')) {
+                localStorage.setItem('church_withdrawals', JSON.stringify([]));
+            }
+            
+            // Create a demo member if no members exist
+            const members = JSON.parse(localStorage.getItem('church_members') || '[]');
+            if (members.length === 0) {
+                const demoMember = {
+                    memberId: 'SDA-2024-001',
+                    firstName: 'John',
+                    lastName: 'Doe',
+                    username: 'johndoe',
+                    password: 'demo123', // In real app, this would be hashed
+                    email: 'john@example.com',
+                    phone: '+254712345678',
+                    monthlyIncome: 50000,
+                    ministry: 'calvary',
+                    classGroup: '/25',
+                    registrationDate: new Date().toISOString(),
+                    gender: 'male',
+                    maritalStatus: 'single'
+                };
+                members.push(demoMember);
+                localStorage.setItem('church_members', JSON.stringify(members));
+            }
+        }
+
+        // Set default user type on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDefaultData();
+            selectUserType('member');
+        });
+        // Add this to login.html JavaScript section
+function login() {
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    
+    if (!username || !password) {
+        showMessage('Please enter username and password', 'error');
+        return;
+    }
+
+    // Check if it's an admin account first
+    const adminAccounts = JSON.parse(localStorage.getItem('admin_accounts') || '[]');
+    const admin = adminAccounts.find(acc => acc.username === username && acc.password === password);
+    
+    if (admin) {
+        // Admin login successful
+        const userSession = {
+            id: admin.id,
+            name: admin.name,
+            username: admin.username,
+            type: admin.type,
+            group: admin.group,
+            permissions: admin.permissions,
+            loginTime: new Date().toISOString()
+        };
+        
+        localStorage.setItem('currentUser', JSON.stringify(userSession));
+        
+        // Redirect based on account type
+        switch(admin.type) {
+            case 'treasurer':
+                window.location.href = 'treasurer_dashboard.html';
+                break;
+            case 'class_rep':
+                // Create class leader session
+                userSession.role = 'class_leader';
+                userSession.classGroup = admin.group;
+                localStorage.setItem('currentUser', JSON.stringify(userSession));
+                window.location.href = 'class_leader_dashboard.html';
+                break;
+            case 'ministry_rep':
+                // Create ministry leader session
+                userSession.role = 'ministry_leader';
+                userSession.ministry = admin.group;
+                localStorage.setItem('currentUser', JSON.stringify(userSession));
+                window.location.href = 'ministry_dashboard.html';
+                break;
+            default:
+                window.location.href = 'member_dashboard.html';
+        }
+        return;
+    }
+
+    // Check if it's a regular member
+    const members = JSON.parse(localStorage.getItem('church_members') || '[]');
+    const member = members.find(m => m.username === username && m.password === password);
+    
+    if (member) {
+        // Regular member login
+        const userSession = {
+            id: member.memberId,
+            name: `${member.firstName} ${member.lastName}`,
+            username: member.username,
+            type: 'member',
+            ministry: member.ministry,
+            classGroup: member.classGroup,
+            loginTime: new Date().toISOString()
+        };
+        
+        localStorage.setItem('currentUser', JSON.stringify(userSession));
+        window.location.href = 'member_dashboard.html';
+        return;
+    }
+
+    // Check if it's a ministry leader (prefixed username)
+    if (username.startsWith('Cal-') || username.startsWith('RoL-') || username.startsWith('HV-')) {
+        // Ministry leader login - check against admin accounts
+        const ministryAdmin = adminAccounts.find(acc => 
+            acc.type === 'ministry_rep' && 
+            acc.username === username.replace(/Cal-|RoL-|HV-/, 'ministry_rep_')
+        );
+        
+        if (ministryAdmin && ministryAdmin.password === password) {
+            const userSession = {
+                id: ministryAdmin.id,
+                name: ministryAdmin.name,
+                username: username,
+                type: 'ministry_leader',
+                ministry: username.startsWith('Cal-') ? 'calvary' : 
+                         username.startsWith('RoL-') ? 'revelation' : 'heavenly',
+                loginTime: new Date().toISOString()
+            };
+            
+            localStorage.setItem('currentUser', JSON.stringify(userSession));
+            window.location.href = 'ministry_dashboard.html';
+            return;
+        }
+    }
+
+    // Invalid credentials
+    showMessage('Invalid username or password', 'error');
+}
+// In login.html JavaScript, modify the login function:
+function login() {
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    
+    // Check if it's a ministry leader
+    if (username.startsWith('Cal-') || username.startsWith('RoL-') || username.startsWith('HV-')) {
+        // For ministry leaders, we'll create a sample user
+        const ministryUser = {
+            username: username,
+            name: username.replace(/Cal-|RoL-|HV-/, '') + ' Leader',
+            type: 'ministry',
+            ministry: username.startsWith('Cal-') ? 'calvary' : 
+                     username.startsWith('RoL-') ? 'revelation' : 'heavenly',
+            loginTime: new Date().toISOString()
+        };
+        
+        localStorage.setItem('currentUser', JSON.stringify(ministryUser));
+        window.location.href = 'ministry_dashboard.html';
+    } else {
+        // Regular member login logic
+        // ... existing login code ...
+    }
+}
+    </script>
+</body>
+</html>

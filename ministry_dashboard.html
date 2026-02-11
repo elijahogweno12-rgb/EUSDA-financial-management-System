@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ministry Dashboard - Egerton SDA Church</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --calvary-blue: #1565c0;
+            --rol-green: #2e7d32;
+            --hv-purple: #7b1fa2;
+            --neutral-blue: #2196f3;
+            --light-blue: #e3f2fd;
+            --light-green: #e8f5e9;
+            --light-purple: #f3e5f5;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --info: #2196f3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            height: 70px;
+        }
+
+        .nav-container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100%;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #333;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .nav-logo-icon {
+            font-size: 24px;
+        }
+
+        .nav-logo-text {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .ministry-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: white;
+        }
+
+        .badge-calvary { background: var(--calvary-blue); }
+        .badge-rol { background: var(--rol-green); }
+        .badge-hv { background: var(--hv-purple); }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+            position: relative;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--warning);
+            color: white;
+            font-size: 12px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .avatar-calvary { background: linear-gradient(135deg, var(--calvary-blue), #42a5f5); }
+        .avatar-rol { background: linear-gradient(135deg, var(--rol-green), #66bb6a); }
+        .avatar-hv { background: linear-gradient(135deg, var(--hv-purple), #ba68c8); }
+
+        .user-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .logout-btn {
+            background: #f5f5f5;
+            color: #333;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #e0e0e0;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: flex;
+            min-height: calc(100vh - 70px);
+            margin-top: 70px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: white;
+            width: 280px;
+            height: calc(100vh - 70px);
+            position: fixed;
+            top: 70px;
+            left: 0;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            z-index: 900;
+            padding: 25px;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 70px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 800;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .sidebar-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            padding: 14px 16px;
+            margin: 8px 0;
+            border: none;
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 500;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-btn:hover {
+            background: #e3f2fd;
+            transform: translateX(5px);
+            color: var(--neutral-blue);
+        }
+
+        .nav-btn.active {
+            background: #e3f2fd;
+            color: var(--neutral-blue);
+            border-left: 4px solid var(--neutral-blue);
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 30px;
+            background: #f5f7fa;
+            min-height: calc(100vh - 70px);
+            overflow-y: auto;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Dashboard Overview */
+        .welcome-banner {
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .banner-calvary { background: linear-gradient(135deg, var(--calvary-blue), #42a5f5); }
+        .banner-rol { background: linear-gradient(135deg, var(--rol-green), #66bb6a); }
+        .banner-hv { background: linear-gradient(135deg, var(--hv-purple), #ba68c8); }
+
+        .welcome-text h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .welcome-text p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-title {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .data-table th {
+            background: #f8f9fa;
+            padding: 16px;
+            text-align: left;
+            color: #333;
+            font-weight: 600;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-active { background: #e8f5e9; color: var(--success); }
+        .status-pending { background: #fff3e0; color: var(--warning); }
+        .status-inactive { background: #f5f5f5; color: #666; }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--neutral-blue);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-info {
+            background: var(--info);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Section Cards */
+        .section-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-title-large {
+            color: #333;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        /* Members List */
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .member-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .member-card:hover {
+            border-color: var(--neutral-blue);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .member-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .member-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .member-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .member-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Announcements */
+        .announcements-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .announcement-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .announcement-card:hover {
+            border-color: var(--neutral-blue);
+        }
+
+        .announcement-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .announcement-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .announcement-date {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Events */
+        .events-calendar {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .event-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .event-card:hover {
+            border-color: var(--neutral-blue);
+        }
+
+        .event-date {
+            font-weight: bold;
+            color: var(--neutral-blue);
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        /* Prayer Requests */
+        .prayer-requests {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .prayer-card {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .prayer-card:hover {
+            border-color: var(--neutral-blue);
+        }
+
+        .prayer-text {
+            font-style: italic;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .prayer-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Three Dots Menu */
+        .three-dots-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dots-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+            padding: 5px;
+        }
+
+        .dots-menu-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background: white;
+            min-width: 160px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            z-index: 1000;
+        }
+
+        .dots-menu-content a {
+            color: #333;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dots-menu-content a:hover {
+            background: #f5f5f5;
+        }
+
+        .three-dots-menu:hover .dots-menu-content {
+            display: block;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .content-area {
+                padding: 20px;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .members-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .events-calendar {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <div class="nav-container">
+            <div class="nav-left">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    ⋮
+                </button>
+                <a href="index.html" class="nav-logo">
+                    <span class="nav-logo-icon">⛪</span>
+                    <span class="nav-logo-text">Egerton SDA Church</span>
+                </a>
+                <div class="ministry-badge" id="ministryBadge">Ministry</div>
+            </div>
+            <div class="nav-right">
+                <button class="notification-btn" onclick="showSection('notifications')">
+                    🔔
+                    <span class="notification-count" id="notificationCount">0</span>
+                </button>
+                <div class="user-menu" onclick="toggleUserMenu()">
+                    <div class="user-avatar" id="userAvatar">--</div>
+                    <div class="user-name" id="userName">Loading...</div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-section">
+            <div class="section-title">📊 Dashboard</div>
+            <button class="nav-btn active" onclick="showSection('overview')">
+                <span>🏠</span> Overview
+            </button>
+            <button class="nav-btn" onclick="showSection('members')">
+                <span>👥</span> Members
+            </button>
+            <button class="nav-btn" onclick="showSection('finances')">
+                <span>💰</span> Finances
+            </button>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-title">📢 Ministry Activities</div>
+            <button class="nav-btn" onclick="showSection('announcements')">
+                <span>📢</span> Announcements
+            </button>
+            <button class="nav-btn" onclick="showSection('events')">
+                <span>📅</span> Events
+            </button>
+            <button class="nav-btn" onclick="showSection('prayer')">
+                <span>🙏</span> Prayer Requests
+            </button>
+            <button class="nav-btn" onclick="showSection('tasks')">
+                <span>✅</span> Tasks & Assignments
+            </button>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-title">📈 Reports</div>
+            <button class="nav-btn" onclick="showSection('attendance')">
+                <span>📝</span> Attendance
+            </button>
+            <button class="nav-btn" onclick="showSection('contributions')">
+                <span>💰</span> Contributions
+            </button>
+            <button class="nav-btn" onclick="showSection('performance')">
+                <span>📊</span> Performance
+            </button>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-title">⚙️ Settings</div>
+            <button class="nav-btn" onclick="showSection('settings')">
+                <span>⚙️</span> Ministry Settings
+            </button>
+            <button class="nav-btn" onclick="showSection('team')">
+                <span>👥</span> Team Management
+            </button>
+            <button class="nav-btn" onclick="showSection('notifications')">
+                <span>🔔</span> Notifications
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-area">
+        <!-- Overview Section -->
+        <div id="overviewSection" class="content-section active">
+            <div class="welcome-banner" id="welcomeBanner">
+                <div class="welcome-text">
+                    <h1>Welcome, <span id="leaderName">Leader</span>!</h1>
+                    <p>Manage your ministry effectively and lead your members to growth.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="totalMembers">0</div>
+                    <div class="stat-label">Total Members</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-value" id="totalFunds">KES 0</div>
+                    <div class="stat-label">Ministry Funds</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-value" id="upcomingEvents">0</div>
+                    <div class="stat-label">Upcoming Events</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value" id="activeTasks">0</div>
+                    <div class="stat-label">Active Tasks</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-title">Attendance Trend</div>
+                    <div class="chart-container">
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Contribution Breakdown</div>
+                    <div class="chart-container">
+                        <canvas id="contributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-title-large">Recent Activities</div>
+                    <button class="btn btn-primary" onclick="showSection('activities')">
+                        View All
+                    </button>
+                </div>
+                <div id="recentActivities">
+                    <!-- Recent activities will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Members Section -->
+        <div id="membersSection" class="content-section">
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-title-large">Ministry Members</div>
+                    <button class="btn btn-primary" onclick="addMember()">
+                        <span>➕</span> Add Member
+                    </button>
+                </div>
+                
+                <div class="members-grid" id="ministryMembers">
+                    <!-- Members will be loaded here -->
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-title-large">Attendance Records</div>
+                    <div class="three-dots-menu">
+                        <button class="dots-btn">⋮</button>
+                        <div class="dots-menu-content">
+                            <a href="#" onclick="exportAttendance()">Export</a>
+                            <a href="#" onclick="markAllPresent()">Mark All Present</a>
+                            <a href="#" onclick="clearAttendance()">Clear Records</a>
+                        </div>
+                    </div>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                            <th>Guest</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTable">
+                        <!-- Attendance records will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Finances Section -->
+        <div id="financesSection" class="content-section">
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-title-large">Ministry Finances</div>
+                    <button class="btn btn-success" onclick="recordExpense()">
+                        <span>📤</span> Record Expense
+                    </button>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-value" id="availableFunds">KES 0</div>
+                        <div class="stat-label">Available Balance</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📥</div>
+                        <div class="stat-value" id="totalIncome">KES 0</div>
+                        <div class="stat-label">Total Income</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📤</div>
+                        <div class="stat-value" id="totalExpenses">KES 0</div>
+                        <div class="stat-label">Total Expenses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-value" id="growthRate">0%</div>
+                        <div class="stat-label">Growth Rate</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-title-large">Recent Transactions</div>
+                    <button class="btn btn-primary" onclick="viewAllTransactions()">
+                        View All
+                    </button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Member</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsTable">
+                        <!-- Transactions will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Announcements Section -->
+        <div id="announcementsSection" class="content-section">
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-title-large">Ministry Announcements</div>
+                    <button class="btn btn-primary" onclick="createAnnouncement()">
+                        <span>📢</span> New Announcement
+                    </button>
+                </div>
+                
+                <div class="announcements-list" id="announcementsList">
+                    <!-- Announcements will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Events Section -->
+        <div id="eventsSection" class="content-section">
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-title-large">Upcoming Events</div>
+                    <button class="btn btn-primary" onclick="createEvent()">
+                        <span>📅</span> Schedule Event
+                    </button>
+                </div>
+                
+                <div class="events-calendar" id="eventsCalendar">
+                    <!-- Events will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Prayer Requests Section -->
+        <div id="prayerSection" class="content-section">
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-title-large">Prayer Requests</div>
+                    <button class="btn btn-primary" onclick="submitPrayerRequest()">
+                        <span>🙏</span> New Request
+                    </button>
+                </div>
+                
+                <div class="prayer-requests" id="prayerRequests">
+                    <!-- Prayer requests will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications Section -->
+        <div id="notificationsSection" class="content-section">
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-title-large">Notifications</div>
+                    <button class="btn btn-secondary" onclick="markAllAsRead()">
+                        Mark All as Read
+                    </button>
+                </div>
+                
+                <div id="notificationsList">
+                    <!-- Notifications will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="addMemberModal" class="modal">
+        <div class="modal-content">
+            <h2>Add New Member</h2>
+            <!-- Add member form would go here -->
+            <div style="margin-top: 30px; display: flex; gap: 15px;">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveMember()">Save Member</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="createAnnouncementModal" class="modal">
+        <div class="modal-content">
+            <h2>Create Announcement</h2>
+            <!-- Announcement form would go here -->
+            <div style="margin-top: 30px; display: flex; gap: 15px;">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveAnnouncement()">Publish</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ministry data
+        let ministryData = {
+            id: null,
+            name: null,
+            color: null,
+            members: [],
+            finances: {
+                balance: 0,
+                income: 0,
+                expenses: 0
+            },
+            events: [],
+            announcements: [],
+            prayerRequests: [],
+            notifications: [],
+            attendance: []
+        };
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            const savedUser = localStorage.getItem('currentUser');
+            if (!savedUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const user = JSON.parse(savedUser);
+            
+            // Check if user is a ministry leader
+            if (!user.username) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Determine ministry based on username prefix
+            let ministryId = null;
+            let ministryName = null;
+            let ministryColor = null;
+
+            if (user.username.startsWith('Cal-')) {
+                ministryId = 'calvary';
+                ministryName = 'Calvary Ministry';
+                ministryColor = 'calvary';
+            } else if (user.username.startsWith('RoL-')) {
+                ministryId = 'revelation';
+                ministryName = 'Revelation of Love Ministry';
+                ministryColor = 'rol';
+            } else if (user.username.startsWith('HV-')) {
+                ministryId = 'heavenly';
+                ministryName = 'Heavenly Voyagers Ministry';
+                ministryColor = 'hv';
+            } else {
+                // Not a ministry leader
+                window.location.href = 'member_dashboard.html';
+                return;
+            }
+
+            ministryData.id = ministryId;
+            ministryData.name = ministryName;
+            ministryData.color = ministryColor;
+
+            // Load ministry data
+            loadMinistryData();
+            updateDashboard();
+            initCharts();
+            showSection('overview');
+        });
+
+        function loadMinistryData() {
+            // Load from localStorage
+            const allData = JSON.parse(localStorage.getItem('ministry_data') || '{}');
+            
+            if (allData[ministryData.id]) {
+                ministryData = { ...ministryData, ...allData[ministryData.id] };
+            }
+
+            // Load members from church database
+            const churchMembers = JSON.parse(localStorage.getItem('church_members') || '[]');
+            ministryData.members = churchMembers.filter(member => 
+                member.ministry === ministryData.id
+            );
+
+            // Update display
+            updateUI();
+        }
+
+        function updateUI() {
+            // Update ministry badge
+            const badge = document.getElementById('ministryBadge');
+            badge.textContent = ministryData.name;
+            badge.className = `ministry-badge badge-${ministryData.color}`;
+
+            // Update welcome banner
+            const banner = document.getElementById('welcomeBanner');
+            banner.className = `welcome-banner banner-${ministryData.color}`;
+
+            // Update user avatar
+            const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            document.getElementById('userName').textContent = user.name || 'Leader';
+            document.getElementById('leaderName').textContent = user.name || 'Leader';
+            
+            const avatar = document.getElementById('userAvatar');
+            avatar.textContent = user.name ? user.name.split(' ').map(n => n[0]).join('') : 'LD';
+            avatar.className = `user-avatar avatar-${ministryData.color}`;
+
+            // Update counts
+            document.getElementById('totalMembers').textContent = ministryData.members.length;
+            document.getElementById('totalFunds').textContent = `KES ${ministryData.finances.balance.toLocaleString()}`;
+            
+            // Count upcoming events
+            const upcomingEvents = ministryData.events.filter(event => 
+                new Date(event.date) >= new Date()
+            ).length;
+            document.getElementById('upcomingEvents').textContent = upcomingEvents;
+
+            // Count active tasks
+            const activeTasks = (ministryData.tasks || []).filter(task => 
+                task.status === 'pending'
+            ).length;
+            document.getElementById('activeTasks').textContent = activeTasks;
+        }
+
+        function updateDashboard() {
+            updateUI();
+            updateMembersList();
+            updateFinances();
+            updateAnnouncements();
+            updateEvents();
+            updatePrayerRequests();
+            updateNotifications();
+        }
+
+        function updateMembersList() {
+            const container = document.getElementById('ministryMembers');
+            
+            if (ministryData.members.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #666;">
+                        <div style="font-size: 48px; margin-bottom: 20px;">👥</div>
+                        <h3 style="color: var(--neutral-blue); margin-bottom: 10px;">No Members Yet</h3>
+                        <p>Add members to your ministry or wait for members to join.</p>
+                        <button class="btn btn-primary" style="margin-top: 20px;" onclick="addMember()">
+                            Add First Member
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = ministryData.members.map(member => `
+                <div class="member-card">
+                    <div class="member-header">
+                        <div class="member-avatar avatar-${ministryData.color}">
+                            ${member.firstName ? member.firstName[0] : ''}${member.lastName ? member.lastName[0] : ''}
+                        </div>
+                        <div class="member-info">
+                            <h4>${member.firstName} ${member.lastName}</h4>
+                            <p>${member.phone || 'No phone'}</p>
+                            <p>${member.email || 'No email'}</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+                        <span class="status-badge status-active">Active</span>
+                        <div class="three-dots-menu">
+                            <button class="dots-btn">⋮</button>
+                            <div class="dots-menu-content">
+                                <a href="#" onclick="viewMember('${member.memberId}')">View Profile</a>
+                                <a href="#" onclick="messageMember('${member.memberId}')">Send Message</a>
+                                <a href="#" onclick="removeMember('${member.memberId}')">Remove</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateFinances() {
+            document.getElementById('availableFunds').textContent = 
+                `KES ${ministryData.finances.balance.toLocaleString()}`;
+            document.getElementById('totalIncome').textContent = 
+                `KES ${ministryData.finances.income.toLocaleString()}`;
+            document.getElementById('totalExpenses').textContent = 
+                `KES ${ministryData.finances.expenses.toLocaleString()}`;
+            
+            // Calculate growth rate (simplified)
+            const growthRate = ministryData.finances.income > 0 ? 
+                ((ministryData.finances.balance / ministryData.finances.income) * 100).toFixed(1) : '0';
+            document.getElementById('growthRate').textContent = `${growthRate}%`;
+        }
+
+        function updateAnnouncements() {
+            const container = document.getElementById('announcementsList');
+            
+            if (!ministryData.announcements || ministryData.announcements.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <div style="font-size: 48px; margin-bottom: 20px;">📢</div>
+                        <h3 style="color: var(--neutral-blue); margin-bottom: 10px;">No Announcements</h3>
+                        <p>Create your first announcement to keep members updated.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = ministryData.announcements.slice(0, 10).map(announcement => `
+                <div class="announcement-card">
+                    <div class="announcement-header">
+                        <div class="announcement-title">${announcement.title}</div>
+                        <div class="announcement-date">${formatDate(announcement.date)}</div>
+                    </div>
+                    <div style="color: #666; margin-bottom: 15px;">
+                        ${announcement.content}
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="status-badge ${announcement.priority === 'high' ? 'status-active' : 'status-inactive'}">
+                            ${announcement.priority === 'high' ? 'High Priority' : 'Normal'}
+                        </span>
+                        <div class="three-dots-menu">
+                            <button class="dots-btn">⋮</button>
+                            <div class="dots-menu-content">
+                                <a href="#" onclick="editAnnouncement('${announcement.id}')">Edit</a>
+                                <a href="#" onclick="deleteAnnouncement('${announcement.id}')">Delete</a>
+                                <a href="#" onclick="broadcastAnnouncement('${announcement.id}')">Broadcast</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateEvents() {
+            const container = document.getElementById('eventsCalendar');
+            
+            if (!ministryData.events || ministryData.events.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #666;">
+                        <div style="font-size: 48px; margin-bottom: 20px;">📅</div>
+                        <h3 style="color: var(--neutral-blue); margin-bottom: 10px;">No Upcoming Events</h3>
+                        <p>Schedule events to keep your ministry active and engaged.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const upcomingEvents = ministryData.events
+                .filter(event => new Date(event.date) >= new Date())
+                .sort((a, b) => new Date(a.date) - new Date(b.date))
+                .slice(0, 6);
+
+            container.innerHTML = upcomingEvents.map(event => `
+                <div class="event-card">
+                    <div class="event-date">${formatDate(event.date)}</div>
+                    <h4 style="color: #333; margin-bottom: 10px;">${event.title}</h4>
+                    <div style="color: #666; margin-bottom: 15px; font-size: 14px;">
+                        ${event.description}
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="status-badge ${event.type === 'meeting' ? 'status-active' : 'status-inactive'}">
+                            ${event.type}
+                        </span>
+                        <div class="three-dots-menu">
+                            <button class="dots-btn">⋮</button>
+                            <div class="dots-menu-content">
+                                <a href="#" onclick="viewEvent('${event.id}')">View</a>
+                                <a href="#" onclick="editEvent('${event.id}')">Edit</a>
+                                <a href="#" onclick="cancelEvent('${event.id}')">Cancel</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updatePrayerRequests() {
+            const container = document.getElementById('prayerRequests');
+            
+            if (!ministryData.prayerRequests || ministryData.prayerRequests.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <div style="font-size: 48px; margin-bottom: 20px;">🙏</div>
+                        <h3 style="color: var(--neutral-blue); margin-bottom: 10px;">No Prayer Requests</h3>
+                        <p>Submit prayer requests for your ministry and members.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = ministryData.prayerRequests.slice(0, 10).map(prayer => `
+                <div class="prayer-card">
+                    <div class="prayer-text">"${prayer.request}"</div>
+                    <div class="prayer-meta">
+                        <div>
+                            <strong>${prayer.memberName || 'Anonymous'}</strong>
+                            <div style="font-size: 12px; margin-top: 5px;">${formatDate(prayer.date)}</div>
+                        </div>
+                        <span class="status-badge ${prayer.status === 'answered' ? 'status-active' : 'status-pending'}">
+                            ${prayer.status === 'answered' ? 'Answered' : 'Pending'}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateNotifications() {
+            const container = document.getElementById('notificationsList');
+            const notificationCount = document.getElementById('notificationCount');
+            
+            if (!ministryData.notifications || ministryData.notifications.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <div style="font-size: 48px; margin-bottom: 20px;">🔔</div>
+                        <h3 style="color: var(--neutral-blue); margin-bottom: 10px;">No Notifications</h3>
+                        <p>You're all caught up!</p>
+                    </div>
+                `;
+                notificationCount.textContent = '0';
+                return;
+            }
+
+            const unreadNotifications = ministryData.notifications.filter(n => !n.read);
+            notificationCount.textContent = unreadNotifications.length;
+
+            container.innerHTML = ministryData.notifications.map(notification => `
+                <div style="background: ${notification.read ? '#f9f9f9' : '#e3f2fd'}; 
+                           padding: 15px; margin-bottom: 10px; border-radius: 8px; 
+                           border-left: 4px solid var(--neutral-blue);">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <strong>${notification.title}</strong>
+                            <div style="color: #666; margin-top: 5px;">${notification.message}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 12px; color: #999;">${formatDate(notification.date)}</div>
+                            ${!notification.read ? 
+                                `<button class="btn btn-secondary" style="padding: 5px 10px; margin-top: 5px;" 
+                                        onclick="markAsRead('${notification.id}')">
+                                    Mark as Read
+                                </button>` : ''
+                            }
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function initCharts() {
+            // Attendance Chart
+            const ctx1 = document.getElementById('attendanceChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Attendance',
+                        data: [45, 50, 48, 55, 60, 65, 62, 70, 68, 75, 72, 78],
+                        borderColor: getMinistryColor(),
+                        backgroundColor: getMinistryColor(0.1),
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Number of Members'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Contribution Chart
+            const ctx2 = document.getElementById('contributionChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Regular', 'Special', 'Projects', 'Other'],
+                    datasets: [{
+                        data: [65, 15, 15, 5],
+                        backgroundColor: [
+                            getMinistryColor(),
+                            getMinistryColor(0.7),
+                            getMinistryColor(0.5),
+                            getMinistryColor(0.3)
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function getMinistryColor(alpha = 1) {
+            const colors = {
+                calvary: `rgba(21, 101, 192, ${alpha})`,
+                rol: `rgba(46, 125, 50, ${alpha})`,
+                hv: `rgba(123, 31, 162, ${alpha})`
+            };
+            return colors[ministryData.color] || `rgba(33, 150, 243, ${alpha})`;
+        }
+
+        function showSection(sectionId) {
+            // Close sidebar on mobile
+            if (window.innerWidth <= 768) {
+                closeSidebar();
+            }
+
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId + 'Section').classList.add('active');
+            
+            // Add active class to clicked button
+            const clickedBtn = event.target.closest('.nav-btn');
+            if (clickedBtn) {
+                clickedBtn.classList.add('active');
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function closeSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        function toggleUserMenu() {
+            // In a real implementation, this would show a dropdown menu
+            showSection('settings');
+        }
+
+        // Modal functions
+        function addMember() {
+            document.getElementById('addMemberModal').style.display = 'flex';
+        }
+
+        function createAnnouncement() {
+            document.getElementById('createAnnouncementModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        // Save functions
+        function saveMember() {
+            showMessage('Add member functionality would save here', 'info');
+            closeModal();
+        }
+
+        function saveAnnouncement() {
+            showMessage('Announcement saved successfully!', 'success');
+            closeModal();
+        }
+
+        function recordExpense() {
+            const amount = prompt('Enter expense amount (KES):');
+            if (amount && !isNaN(amount) && parseFloat(amount) > 0) {
+                const purpose = prompt('Enter expense purpose:');
+                if (purpose) {
+                    const expense = {
+                        id: `EXP-${Date.now()}`,
+                        amount: parseFloat(amount),
+                        purpose: purpose,
+                        date: new Date().toISOString(),
+                        recordedBy: JSON.parse(localStorage.getItem('currentUser')).name
+                    };
+                    
+                    ministryData.finances.expenses += parseFloat(amount);
+                    ministryData.finances.balance -= parseFloat(amount);
+                    
+                    saveMinistryData();
+                    updateDashboard();
+                    
+                    showMessage(`Expense of KES ${amount} recorded for ${purpose}`, 'success');
+                }
+            }
+        }
+
+        function submitPrayerRequest() {
+            const request = prompt('Enter your prayer request:');
+            if (request) {
+                const user = JSON.parse(localStorage.getItem('currentUser'));
+                const prayer = {
+                    id: `PRAY-${Date.now()}`,
+                    request: request,
+                    memberName: user.name,
+                    date: new Date().toISOString(),
+                    status: 'pending'
+                };
+                
+                ministryData.prayerRequests = ministryData.prayerRequests || [];
+                ministryData.prayerRequests.unshift(prayer);
+                
+                saveMinistryData();
+                updatePrayerRequests();
+                
+                showMessage('Prayer request submitted!', 'success');
+            }
+        }
+
+        function markAllAsRead() {
+            ministryData.notifications.forEach(notification => {
+                notification.read = true;
+            });
+            
+            saveMinistryData();
+            updateNotifications();
+            
+            showMessage('All notifications marked as read', 'info');
+        }
+
+        function markAsRead(notificationId) {
+            const notification = ministryData.notifications.find(n => n.id === notificationId);
+            if (notification) {
+                notification.read = true;
+                saveMinistryData();
+                updateNotifications();
+            }
+        }
+
+        function saveMinistryData() {
+            const allData = JSON.parse(localStorage.getItem('ministry_data') || '{}');
+            allData[ministryData.id] = ministryData;
+            localStorage.setItem('ministry_data', JSON.stringify(allData));
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Utility functions
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function showMessage(message, type) {
+            // Remove existing message
+            const existingMsg = document.querySelector('.message');
+            if (existingMsg) existingMsg.remove();
+            
+            // Create message element
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${type}`;
+            msgDiv.innerHTML = `
+                <div style="position: fixed; top: 20px; right: 20px; 
+                           padding: 15px 20px; border-radius: 10px; 
+                           background: ${type === 'error' ? '#ffebee' : 
+                                      type === 'success' ? '#e8f5e9' : '#e3f2fd'}; 
+                           color: ${type === 'error' ? '#d32f2f' : 
+                                  type === 'success' ? '#1b5e20' : '#1976d2'}; 
+                           box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
+                           z-index: 2000; display: flex; align-items: center; gap: 10px;">
+                    <span>${type === 'error' ? '❌' : 
+                           type === 'success' ? '✅' : 'ℹ️'}</span>
+                    ${message}
+                </div>
+            `;
+            
+            document.body.appendChild(msgDiv);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                msgDiv.remove();
+            }, 5000);
+        }
+
+        // Sample functions for three-dots menu actions
+        function exportAttendance() {
+            showMessage('Attendance data exported successfully!', 'success');
+        }
+
+        function markAllPresent() {
+            showMessage('All members marked as present for today', 'info');
+        }
+
+        function clearAttendance() {
+            if (confirm('Clear all attendance records?')) {
+                showMessage('Attendance records cleared', 'info');
+            }
+        }
+
+        function viewMember(memberId) {
+            showMessage(`View member ${memberId} details`, 'info');
+        }
+
+        function messageMember(memberId) {
+            const message = prompt('Enter message to send to member:');
+            if (message) {
+                showMessage('Message sent to member!', 'success');
+            }
+        }
+
+        function removeMember(memberId) {
+            if (confirm('Remove this member from ministry?')) {
+                showMessage('Member removed from ministry', 'info');
+            }
+        }
+
+        function editAnnouncement(announcementId) {
+            showMessage(`Edit announcement ${announcementId}`, 'info');
+        }
+
+        function deleteAnnouncement(announcementId) {
+            if (confirm('Delete this announcement?')) {
+                showMessage('Announcement deleted', 'info');
+            }
+        }
+
+        function broadcastAnnouncement(announcementId) {
+            showMessage('Announcement broadcasted to all members!', 'success');
+        }
+
+        function viewEvent(eventId) {
+            showMessage(`View event ${eventId} details`, 'info');
+        }
+
+        function editEvent(eventId) {
+            showMessage(`Edit event ${eventId}`, 'info');
+        }
+
+        function cancelEvent(eventId) {
+            if (confirm('Cancel this event?')) {
+                showMessage('Event cancelled', 'info');
+            }
+        }
+
+        function viewAllTransactions() {
+            showSection('finances');
+            showMessage('Showing all transactions', 'info');
+        }
+    </script>
+</body>
+</html>
